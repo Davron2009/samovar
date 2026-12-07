@@ -71,7 +71,7 @@ Admin sessiyasi HttpOnly, SameSite cookie ishlatadi. Haqiqiy deployda `.env` fay
 ## Hozirgi imkoniyatlar
 
 - Buyurtma narxi, xizmat haqi va zaxira serverda tekshiriladi; takroriy so‘rovlar idempotency kaliti bilan himoyalangan.
-- Ma’lumotlar PostgreSQL orqali qurilmalar o‘rtasida almashadi. Menyu 15 soniyada, admin buyurtma va chaqiruvlari 5 soniyada yangilanadi.
+- Ma’lumotlar PostgreSQL orqali qurilmalar o‘rtasida almashadi. Menyu 15 soniyada, admin buyurtma va chaqiruvlari 5 soniyada yangilanadi. Mijozning faol buyurtma holati ham 5 soniyada tekshiriladi va oynani yopganda yoki sahifani yangilaganda kuzatuv davom etadi.
 - Tanlangan to‘lov usuli buyurtmaga yoziladi, lekin onlayn to‘lov provayderi ulanmagan.
 - Chop etiladigan hujjat buyurtma xulosasi, **fiskal chek emas**. Fiskal tizim va haqiqiy to‘lov integratsiyasi alohida amalga oshirilishi kerak.
 # samovar

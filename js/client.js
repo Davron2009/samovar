@@ -5,6 +5,10 @@ import { formatCurrency } from './receipt.js';
 let tempSelectedTable = store.selectedTable || 'Stol 1';
 let tempGuestCount = store.guestCount || 2;
 let orderStatusPoller = null;
+const orderTrackingStorageKey = 'samovar_active_order_v1';
+const validOrderStatuses = new Set(['yangi', 'tayyorlanmoqda', 'yetkazildi', 'tolandi']);
+let trackedOrder = loadTrackedOrder();
+let lastOrderStatusErrorAt = 0;
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -20,9 +24,11 @@ export function initClientApp() {
   updateTableInfoPill();
   renderCategories();
   renderClientProducts();
+  renderClientOrderTracker();
   renderStickyCartBar();
   renderCartDrawer();
   bindClientEvents();
+  if (trackedOrder && trackedOrder.status !== 'tolandi') startOrderStatusPolling();
 
   // If table and guests haven't been confirmed yet (first open via QR code), prompt immediately!
   if (!store.isTableConfirmed) {
@@ -435,25 +441,93 @@ function formatOrderStatus(status) {
   return labels[status] || 'Holat noma’lum';
 }
 
-function startOrderStatusPolling(order) {
+function loadTrackedOrder() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(orderTrackingStorageKey) || 'null');
+    if (
+      saved &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.id) &&
+      typeof saved.orderNumber === 'string' &&
+      validOrderStatuses.has(saved.status)
+    ) {
+      return saved;
+    }
+    if (saved) localStorage.removeItem(orderTrackingStorageKey);
+  } catch (error) {
+    console.warn('Buyurtma holatini tiklab bo‘lmadi:', error);
+  }
+  return null;
+}
+
+function saveTrackedOrder() {
+  try {
+    if (trackedOrder) localStorage.setItem(orderTrackingStorageKey, JSON.stringify(trackedOrder));
+    else localStorage.removeItem(orderTrackingStorageKey);
+  } catch (error) {
+    console.warn('Buyurtma holatini saqlab bo‘lmadi:', error);
+  }
+}
+
+function renderClientOrderTracker() {
+  const tracker = document.getElementById('client-order-tracker');
+  if (!tracker) return;
+
+  if (!trackedOrder || trackedOrder.status === 'tolandi') {
+    tracker.hidden = true;
+    return;
+  }
+
+  const orderNumber = document.getElementById('client-order-tracker-number');
+  const status = document.getElementById('client-order-tracker-status');
+  if (orderNumber) orderNumber.textContent = trackedOrder.orderNumber;
+  if (status) status.textContent = formatOrderStatus(trackedOrder.status);
+  tracker.hidden = false;
+}
+
+function clearTrackedOrder() {
+  trackedOrder = null;
+  saveTrackedOrder();
+  renderClientOrderTracker();
   stopOrderStatusPolling();
+}
+
+function startOrderStatusPolling(order = trackedOrder) {
+  if (order && trackedOrder?.id !== order.id) stopOrderStatusPolling();
+  if (order) {
+    trackedOrder = {
+      id: order.id,
+      orderNumber: String(order.orderNumber || order.id),
+      status: order.status
+    };
+    saveTrackedOrder();
+    renderClientOrderTracker();
+  }
+  if (!trackedOrder || trackedOrder.status === 'tolandi' || orderStatusPoller !== null) return;
+
   let requestPending = false;
   const updateStatus = async () => {
-    const modal = document.getElementById('order-status-modal');
-    if (!modal?.classList.contains('active')) {
-      stopOrderStatusPolling();
-      return;
-    }
-    if (requestPending) return;
+    if (document.visibilityState === 'hidden' || requestPending || !trackedOrder) return;
+    const orderId = trackedOrder.id;
     requestPending = true;
     try {
-      const current = await store.request(`/orders/${encodeURIComponent(order.id)}/status`);
+      const current = await store.request(`/orders/${encodeURIComponent(orderId)}/status`);
+      if (trackedOrder?.id !== orderId) return;
+      trackedOrder = { ...trackedOrder, status: current.status, orderNumber: current.orderNumber };
+      saveTrackedOrder();
+      renderClientOrderTracker();
       const status = document.getElementById('client-order-live-status');
       if (status) status.textContent = formatOrderStatus(current.status);
-      if (current.status === 'tolandi') stopOrderStatusPolling();
+      lastOrderStatusErrorAt = 0;
+      if (current.status === 'tolandi') clearTrackedOrder();
     } catch (error) {
-      store.notify('operation-error', error.message);
-      stopOrderStatusPolling();
+      if (trackedOrder?.id !== orderId) return;
+      if (error.status === 404) {
+        clearTrackedOrder();
+        store.notify('operation-error', error.message);
+      } else if (Date.now() - lastOrderStatusErrorAt > 30000) {
+        lastOrderStatusErrorAt = Date.now();
+        store.notify('operation-error', error.message);
+      }
     } finally {
       requestPending = false;
     }
@@ -462,7 +536,7 @@ function startOrderStatusPolling(order) {
   orderStatusPoller = window.setInterval(updateStatus, 5000);
 }
 
-export function stopOrderStatusPolling() {
+function stopOrderStatusPolling() {
   if (orderStatusPoller !== null) {
     window.clearInterval(orderStatusPoller);
     orderStatusPoller = null;

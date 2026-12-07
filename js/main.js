@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import { initClientApp, renderClientProducts, renderStickyCartBar, renderCartDrawer, updateTableInfoPill, stopOrderStatusPolling } from './client.js';
+import { initClientApp, renderClientProducts, renderStickyCartBar, renderCartDrawer, updateTableInfoPill } from './client.js';
 import { initAdminApp, renderTopStats, renderAdminSection } from './admin.js';
 import { closeThermalReceiptModal } from './receipt.js';
 import { closeProductModal } from './admin.js';
@@ -263,20 +263,17 @@ function setupGlobalModals() {
   if (closeOrderBtn && orderModal) {
     closeOrderBtn.onclick = () => {
       orderModal.classList.remove('active');
-      stopOrderStatusPolling();
     };
   }
   if (dismissOrderBtn && orderModal) {
     dismissOrderBtn.onclick = () => {
       orderModal.classList.remove('active');
-      stopOrderStatusPolling();
     };
   }
   if (orderModal) {
     orderModal.onclick = (e) => {
       if (e.target === orderModal) {
         orderModal.classList.remove('active');
-        stopOrderStatusPolling();
       }
     };
   }
