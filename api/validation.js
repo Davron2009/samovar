@@ -5,6 +5,22 @@ export const orderStatuses = new Set(['yangi', 'tayyorlanmoqda', 'yetkazildi', '
 
 export class ValidationError extends Error {}
 
+export function calculateOrderAmounts(subtotal) {
+  const maxSubtotal = 2000000000;
+  const maxDatabaseInteger = 2147483647;
+  if (!Number.isSafeInteger(subtotal) || subtotal < 0 || subtotal > maxSubtotal) {
+    throw new ValidationError('Buyurtmaning jami summasi ruxsat etilgan chegaradan oshdi.');
+  }
+
+  const serviceFee = Math.round(subtotal * 0.1);
+  const total = subtotal + serviceFee;
+  if (total > maxDatabaseInteger) {
+    throw new ValidationError('Buyurtmaning jami summasi ruxsat etilgan chegaradan oshdi.');
+  }
+
+  return { subtotal, serviceFee, total };
+}
+
 export function validateProduct(input) {
   input = input || {};
   const name = typeof input.name === 'string' ? input.name.trim() : '';

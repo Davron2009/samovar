@@ -6,6 +6,9 @@ import { closeProductModal } from './admin.js';
 
 let pollingErrorShownAt = 0;
 
+// Admin panel is only reachable through the /admin address (no visible button)
+const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     await store.initialize();
@@ -58,6 +61,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  if (isAdminRoute) {
+    await bootstrapAdminRoute();
+  }
+
   window.setInterval(() => {
     pollStore(store.refreshProducts);
   }, 15000);
@@ -66,6 +73,59 @@ document.addEventListener('DOMContentLoaded', async () => {
     pollStore(store.refreshWaiterCalls);
   }, 5000);
 });
+
+async function bootstrapAdminRoute() {
+  document.body.classList.add('view-gate');
+
+  try {
+    const session = await store.checkAdminSession();
+    if (session) {
+      await store.resumeAdminSession(session.username);
+      updateAdminIdentity();
+      document.body.classList.remove('view-gate');
+      return;
+    }
+  } catch (error) {
+    showToastNotification(error.message);
+  }
+
+  const loginModal = document.getElementById('admin-login-modal');
+  if (loginModal) {
+    loginModal.classList.add('active');
+    document.getElementById('admin-username')?.focus();
+  }
+}
+
+function enterAdminRoute() {
+  document.body.classList.remove('view-gate');
+  if (window.location.pathname !== '/admin') {
+    window.history.replaceState(null, '', '/admin');
+  }
+}
+
+function leaveAdminRoute() {
+  document.body.classList.remove('view-gate');
+  const loginModal = document.getElementById('admin-login-modal');
+  if (loginModal) loginModal.classList.remove('active');
+  if (window.location.pathname !== '/') {
+    window.history.replaceState(null, '', '/');
+  }
+}
+
+function updateAdminIdentity() {
+  const name = store.adminUsername || 'Administrator';
+  const displayName = document.getElementById('admin-display-name');
+  const avatar = document.getElementById('admin-avatar');
+  if (displayName) displayName.textContent = name;
+  if (avatar) {
+    avatar.textContent = name
+      .split(/[\s._-]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(part => part[0].toUpperCase())
+      .join('') || 'AD';
+  }
+}
 
 function pollStore(operation) {
   operation.call(store).then(() => {
@@ -114,21 +174,19 @@ function setupAdminAuth() {
     };
   }
 
-  if (closeLoginBtn) {
-    closeLoginBtn.onclick = () => {
-      if (loginModal) loginModal.classList.remove('active');
-    };
-  }
-  if (cancelLoginBtn) {
-    cancelLoginBtn.onclick = () => {
-      if (loginModal) loginModal.classList.remove('active');
-    };
-  }
+  const closeLogin = () => {
+    if (loginModal) loginModal.classList.remove('active');
+    if (isAdminRoute) leaveAdminRoute();
+  };
+
+  if (closeLoginBtn) closeLoginBtn.onclick = closeLogin;
+  if (cancelLoginBtn) cancelLoginBtn.onclick = closeLogin;
 
   if (exitAdminBtn) {
     exitAdminBtn.onclick = async () => {
       try {
         await store.logoutAdmin();
+        leaveAdminRoute();
         showToastNotification('Mijoz menyusiga qaytildi.');
       } catch (error) {
         showToastNotification(error.message);
@@ -150,17 +208,10 @@ function setupAdminAuth() {
 
       try {
         await store.loginAdmin(username, password);
-        const displayName = document.getElementById('admin-display-name');
-        const avatar = document.getElementById('admin-avatar');
-        if (displayName) displayName.textContent = store.adminUsername;
-        if (avatar) avatar.textContent = store.adminUsername
-          .split(/[\s._-]+/)
-          .filter(Boolean)
-          .slice(0, 2)
-          .map(part => part[0].toUpperCase())
-          .join('');
+        updateAdminIdentity();
         loginForm.reset();
         if (loginModal) loginModal.classList.remove('active');
+        enterAdminRoute();
         showToastNotification('Xush kelibsiz, administrator.');
       } catch (error) {
         if (authError) {
@@ -175,7 +226,7 @@ function setupAdminAuth() {
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && loginModal?.classList.contains('active')) {
-      loginModal.classList.remove('active');
+      closeLogin();
     }
   });
 }
@@ -237,7 +288,9 @@ function startLiveClock() {
     if (!clockEl) return;
     const now = new Date();
     const timeStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const dateStr = now.toLocaleDateString('uz-UZ', { day: '2-digit', month: 'short', year: 'numeric' });
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const dateStr = `${day}.${month}.${now.getFullYear()}`;
     clockEl.textContent = `🕒 ${timeStr} • ${dateStr}`;
   };
   update();

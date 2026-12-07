@@ -18,6 +18,11 @@ function normalizeProduct(product) {
   };
 }
 
+// Mavjud taomlar oldinda, tugaganlari ro'yxat oxirida turadi
+function sortByAvailability(products) {
+  return [...products].sort((a, b) => (a.status === 'tugadi' ? 1 : 0) - (b.status === 'tugadi' ? 1 : 0));
+}
+
 class SamovarStore {
   constructor() {
     this.storageKeyCart = 'samovar_cart_v5';
@@ -71,13 +76,13 @@ class SamovarStore {
   }
 
   async initialize() {
-    this.products = (await this.request('/products')).map(normalizeProduct);
+    this.products = sortByAvailability((await this.request('/products')).map(normalizeProduct));
     this.reconcileCart();
     this.notify('products-updated');
   }
 
   async refreshProducts() {
-    const products = (await this.request('/products')).map(normalizeProduct);
+    const products = sortByAvailability((await this.request('/products')).map(normalizeProduct));
     if (JSON.stringify(products) !== JSON.stringify(this.products)) {
       this.products = products;
       this.reconcileCart();
@@ -210,6 +215,32 @@ class SamovarStore {
     this.notify('admin-login-success');
     this.notify('view-changed', 'admin');
     return session;
+  }
+
+  async checkAdminSession() {
+    try {
+      return await this.request('/admin/session');
+    } catch (error) {
+      if (error.status === 401) return null;
+      throw error;
+    }
+  }
+
+  async resumeAdminSession(username) {
+    this.isAdminLoggedIn = true;
+    this.adminUsername = username;
+    this.currentView = 'admin';
+    try {
+      await Promise.all([this.refreshOrders(), this.refreshWaiterCalls()]);
+    } catch (error) {
+      this.isAdminLoggedIn = false;
+      this.adminUsername = '';
+      this.currentView = 'client';
+      this.orders = [];
+      this.waiterCalls = [];
+      throw error;
+    }
+    this.notify('view-changed', 'admin');
   }
 
   async logoutAdmin() {

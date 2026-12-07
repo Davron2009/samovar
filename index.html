@@ -49,15 +49,10 @@
           <span id="client-table-info-text">Stol 1 • 2 kishi ▾</span>
         </button>
 
-        <!-- Small Discreet Admin Panel Button in the Corner -->
-        <button class="btn-admin-corner" id="btn-open-admin-login" title="Administrator boshqaruv paneli">
-          <span>🔒</span>
-          <span>Admin</span>
-        </button>
       </header>
 
       <!-- Search Box inside Client Header -->
-      <div style="padding: 10px 16px 4px; background: linear-gradient(180deg, var(--teal-900) 0%, var(--teal-850) 100%);">
+      <div class="client-search-row">
         <div class="client-search-box">
           <span class="search-icon">🔍</span>
           <input 
@@ -71,7 +66,11 @@
 
       <!-- Choyxona Ambiance & Heritage Promo Banner -->
       <aside class="choyxona-banner">
-        <span class="banner-icon">🫖</span>
+        <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z" />
+          <path d="M16 9h1.6a2.5 2.5 0 0 1 0 5H16" />
+          <path d="M6.5 21h7" />
+        </svg>
         <div class="choyxona-banner-text">
           <h4>Haqiqiy Mis Samovar Lazzati</h4>
           <p>95-ko'k choy, sarxil dumba yog'li palov va tandir go'shti</p>
@@ -119,7 +118,7 @@
           <div class="cart-drawer-handle"></div>
           
           <div class="cart-drawer-header">
-            <h3 class="cart-drawer-title" id="cart-drawer-title">Sizning Buyurtmangiz</h3>
+            <h3 class="cart-drawer-title" id="cart-drawer-title">🛒 Sizning Buyurtmangiz</h3>
             <button class="modal-close-btn" id="btn-close-cart-drawer" title="Yopish">✕</button>
           </div>
 
@@ -223,7 +222,7 @@
         <!-- Topbar Header -->
         <header class="admin-topbar">
           <div class="topbar-title-section">
-            <h2>Choyxona Boshqaruv Markazi</h2>
+            <h2>☕ Choyxona Boshqaruv Markazi</h2>
             <p>Menyu, jonli omborxona, buyurtmalar va termal chek chop etish</p>
           </div>
 
@@ -267,7 +266,7 @@
       
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Choyxonamizga Xush Kelibsiz! 🫖</h3>
+          <h3 class="modal-title">☕ Choyxonamizga Xush Kelibsiz!</h3>
           <p style="font-size: 0.74rem; color: var(--text-tertiary); margin-top: 2px;">
             Iltimos, stol raqami va mehmonlar sonini belgilang
           </p>
@@ -328,7 +327,7 @@
       
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">🔒 Administrator Kirishi</h3>
+          <h3 class="modal-title">🔐 Administrator Kirishi</h3>
           <p style="font-size: 0.74rem; color: var(--text-tertiary); margin-top: 2px;">
             Boshqaruv paneliga kirish uchun hisob ma’lumotlarini kiriting
           </p>
@@ -535,7 +534,7 @@
   <div class="modal-overlay" id="order-status-modal">
     <div class="modal-container" style="max-width: 480px;">
       <div class="modal-header">
-        <h3 class="modal-title">Buyurtma Holati</h3>
+        <h3 class="modal-title">📋 Buyurtma Holati</h3>
         <button class="modal-close-btn" id="btn-close-order-modal">✕</button>
       </div>
       <div class="modal-body" id="order-status-details">

@@ -191,7 +191,7 @@ function renderMenuInventorySection(container) {
 
       <!-- Prominent Green Add New Product Button -->
       <button class="btn-add-product-prominent" id="btn-open-add-product-modal">
-        <span style="font-size: 1.1rem; line-height: 1;">+</span>
+        <span style="font-size: 1.05rem; line-height: 1;">➕</span>
         <span>Yangi Mahsulot Qo'shish</span>
       </button>
     </div>
@@ -606,7 +606,7 @@ export function openProductModal(product = null) {
 
   const isEditing = Boolean(product);
   if (title) {
-    title.textContent = isEditing ? "Taomni Tahrirlash" : "Yangi Mahsulot Qo'shish";
+    title.textContent = isEditing ? "✏️ Taomni Tahrirlash" : "🍽️ Yangi Mahsulot Qo'shish";
   }
 
   // Preload values

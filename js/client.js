@@ -103,38 +103,26 @@ export function renderClientProducts() {
         class="food-card ${isOutOfStock ? 'card-out-of-stock' : ''}" 
         id="client-product-card-${prod.id}"
       >
-        <!-- Food Thumbnail with Badges -->
+        <!-- Food Thumbnail -->
         <div class="food-card-thumb">
-          <img src="${escapeHTML(prod.image)}" alt="${escapeHTML(prod.name)}" loading="lazy" onerror="this.style.background='#1a3a35'">
-          
-          <div class="thumb-top-badges">
-            <span class="category-tag-mini">${escapeHTML(prod.category)}</span>
-
-            <!-- Status Badge: Green MAVJUD vs Red TUGADI -->
-            ${isOutOfStock ? `
-              <span class="status-badge-chip status-tugadi" title="Ushbu taom omborda tugagan">
-                ● TUGADI
-              </span>
-            ` : `
-              <span class="status-badge-chip status-mavjud" title="Buyurtma berish mumkin">
-                ● MAVJUD
-              </span>
-            `}
-          </div>
+          <img src="${escapeHTML(prod.image)}" alt="${escapeHTML(prod.name)}" loading="lazy" onerror="this.style.background='#ECEFF0'">
         </div>
 
         <!-- Food Details -->
         <div class="food-card-body">
           <div class="food-card-title-row">
             <h3 class="food-card-name">${escapeHTML(prod.name)}</h3>
-            ${prod.badge ? `<span style="font-size: 0.68rem; background: var(--gold-100); color: var(--gold-800); padding: 2px 6px; border-radius: 4px; font-weight: 700; white-space: nowrap;">${escapeHTML(prod.badge)}</span>` : ''}
+            ${isOutOfStock
+              ? `<span class="status-badge-chip status-tugadi" title="Ushbu taom omborda tugagan">Tugadi</span>`
+              : `<span class="status-badge-chip status-mavjud" title="Buyurtma berish mumkin">Mavjud</span>`}
           </div>
           
           <p class="food-card-desc">${escapeHTML(prod.description)}</p>
 
+          ${prod.badge ? `<span class="food-card-tag">${escapeHTML(prod.badge)}</span>` : ''}
+
           <div class="food-card-footer">
             <div class="food-card-price-block">
-              <span class="food-card-price-label">Narxi</span>
               <div class="food-card-price">
                 ${new Intl.NumberFormat('uz-UZ').format(prod.price)} <span>so'm</span>
               </div>
@@ -149,7 +137,7 @@ export function renderClientProducts() {
                   title="Taom tugagan, buyurtma qilib bo'lmaydi"
                   id="btn-add-${prod.id}"
                 >
-                  ✕ Tugadi
+                  Tugadi
                 </button>
               ` : cartQty > 0 ? `
                 <div class="quantity-stepper" id="stepper-${prod.id}">
@@ -350,7 +338,6 @@ export function openTableAndGuestsModal(canClose = true) {
         class="table-choice-btn ${isSelected ? 'selected' : ''}" 
         data-table="${tbl}"
       >
-        <span class="table-icon">🫖</span>
         <span>${tbl}</span>
       </button>
     `;

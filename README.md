@@ -35,7 +35,7 @@ Talablar: Node.js 20.19+ va Docker Compose yoki lokal sinov uchun PGlite.
    ```bash
    npm run dev
    ```
-6. `http://localhost:3000` manzilini ochib, `.env` faylida sozlangan admin nomi va paroli bilan kiring.
+6. `http://localhost:3000` manzilini oching — bu mijoz QR menyusi. Admin panelga `http://localhost:3000/admin` manzilidan `.env` faylida o‘zingiz sozlagan login va kuchli parol bilan kiring. `.env.example` ichidagi parol ataylab yaroqsiz; uni almashtirmasdan API ishga tushmaydi.
 
 `npm run build` production frontend to‘plamini yaratadi. Production muhitida API va PostgreSQL alohida ishga tushiriladi; HTTPS reverse proxy `/api` so‘rovlarini API serveriga yo‘naltirishi kerak.
 

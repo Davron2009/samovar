@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import {
+  calculateOrderAmounts,
   orderStatuses,
   paymentMethods,
   tables,
@@ -368,17 +369,21 @@ app.post('/api/orders', async (req, res) => {
     }
 
     const subtotal = lockedProducts.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-    if (!Number.isSafeInteger(subtotal) || subtotal > 2000000000) {
+    let orderAmounts;
+    try {
+      orderAmounts = calculateOrderAmounts(subtotal);
+    } catch (error) {
+      if (!(error instanceof ValidationError)) throw error;
       await client.query('ROLLBACK');
-      return sendError(res, 400, 'Buyurtmaning jami summasi ruxsat etilgan chegaradan oshdi.');
+      return sendError(res, 400, error.message);
     }
-    const serviceFee = Math.round(subtotal * 0.1);
     const orderId = crypto.randomUUID();
     await client.query(
       `INSERT INTO orders
          (id, idempotency_key, table_name, guest_count, status, notes, payment_method, subtotal, service_fee, total)
        VALUES ($1, $2, $3, $4, 'yangi', $5, $6, $7, $8, $9)`,
-      [orderId, idempotencyKey, table, guestCount, notes, paymentMethod, subtotal, serviceFee, subtotal + serviceFee]
+      [orderId, idempotencyKey, table, guestCount, notes, paymentMethod,
+        orderAmounts.subtotal, orderAmounts.serviceFee, orderAmounts.total]
     );
 
     for (const { product, quantity } of lockedProducts) {

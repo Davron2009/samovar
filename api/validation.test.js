@@ -1,6 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { validateOrder, validateProduct, validateWaiterCall, ValidationError } from './validation.js';
+import {
+  calculateOrderAmounts,
+  validateOrder,
+  validateProduct,
+  validateWaiterCall,
+  ValidationError
+} from './validation.js';
+
+test('keeps order totals within PostgreSQL INTEGER range', () => {
+  assert.deepEqual(calculateOrderAmounts(1952257861), {
+    subtotal: 1952257861,
+    serviceFee: 195225786,
+    total: 2147483647
+  });
+  assert.throws(() => calculateOrderAmounts(1952257862), ValidationError);
+  assert.throws(() => calculateOrderAmounts(2000000001), ValidationError);
+});
 
 test('validates product prices, stock, status, and image URLs', () => {
   const product = validateProduct({
