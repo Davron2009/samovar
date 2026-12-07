@@ -44,8 +44,9 @@ Talablar: Node.js 20.19+ va Docker Compose yoki lokal sinov uchun PGlite.
 GitHub repo’ni Render’ga ulang va Blueprint sifatida `render.yaml` ni tanlang.
 Deploy paytida `ADMIN_PASSWORD` uchun kamida 12 belgili kuchli qiymat kiriting.
 Blueprint web/API xizmatini va PostgreSQL bazasini yaratadi; frontend ham shu
-HTTPS manzilda xizmat qiladi. QR kod aynan deploy yakunida berilgan ommaviy URL’ga
-yo‘naltirilishi kerak.
+HTTPS manzilda xizmat qiladi. Build vaqtida Vite kabi `devDependencies` ham
+o‘rnatilishi uchun Render konfiguratsiyasi `npm ci --include=dev` ishlatadi.
+QR kod aynan deploy yakunida berilgan ommaviy URL’ga yo‘naltirilishi kerak.
 
 `render.yaml` Render Free web-servisi va PostgreSQL bazasini yaratadi. Free
 web-servis 15 daqiqa faollik bo‘lmasa uxlaydi va keyingi so‘rovda sekinroq
