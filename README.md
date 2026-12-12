@@ -71,7 +71,7 @@ Docker bo‘lmasa, PGlite’ni alohida terminalda ishga tushiring:
 npm run db:dev
 ```
 
-Bunda `.env` файlidagi `DATABASE_URL` ni quyidagiga o‘zgartiring:
+Bunda `.env` faylidagi `DATABASE_URL` ni quyidagiga o‘zgartiring:
 
 ```dotenv
 DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres
