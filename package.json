@@ -1,8 +1,11 @@
 {
   "name": "samovar.digital",
   "version": "1.0.0",
-  "description": "",
+  "description": "QR menu, order management, and admin dashboard for Samovar.digital",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 3000",
     "api": "node api/server.js",
